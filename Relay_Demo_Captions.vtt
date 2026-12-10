@@ -1,0 +1,273 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:07.533
+This is Relay, an always-on personal agent harness, built by Shilpa Yelkur Ramakrishnaiah as a midterm project.
+
+2
+00:00:07.533 --> 00:00:13.716
+In the next few minutes, you'll see how the pieces of an agent that lives on a server fit together:
+
+3
+00:00:13.716 --> 00:00:18.838
+an inbox, timers, memory, permissions, and an outbox, wrapped around a coding SDK.
+
+4
+00:00:20.333 --> 00:00:23.401
+Most chat agents only work while you are watching.
+
+5
+00:00:23.401 --> 00:00:25.486
+Close the tab, and the work stops.
+
+6
+00:00:25.486 --> 00:00:26.652
+Relay is different.
+
+7
+00:00:26.652 --> 00:00:31.559
+You hand it a task, close the browser, and come back later to see what happened.
+
+8
+00:00:31.559 --> 00:00:36.037
+The agent keeps running on the server, and the result is waiting for you.
+
+9
+00:00:37.533 --> 00:00:39.170
+Here is the whole design.
+
+10
+00:00:39.170 --> 00:00:41.723
+Every request enters through the inbox.
+
+11
+00:00:41.723 --> 00:00:44.603
+Inside the harness, three parts do the work.
+
+12
+00:00:44.603 --> 00:00:47.941
+Memory stores facts that later requests can recall.
+
+13
+00:00:47.941 --> 00:00:50.691
+Timers hold work that should happen later.
+
+14
+00:00:50.691 --> 00:00:55.208
+And the approval gate pauses a risky action until the owner says yes.
+
+15
+00:00:55.208 --> 00:00:57.630
+The coding SDK sits behind that gate.
+
+16
+00:00:57.630 --> 00:01:01.295
+When something finishes, the result lands in the outbox.
+
+17
+00:01:02.800 --> 00:01:06.440
+Let's walk through each part, starting with the inbox.
+
+18
+00:01:06.440 --> 00:01:10.081
+The browser sends a validated action to the inbox API.
+
+19
+00:01:10.081 --> 00:01:11.497
+There are five kinds:
+
+20
+00:01:11.497 --> 00:01:18.575
+save a memory, recall a memory, schedule a reminder, request a draft delivery, and request a code review.
+
+21
+00:01:18.575 --> 00:01:21.946
+Each one becomes a job record with its own status.
+
+22
+00:01:23.433 --> 00:01:24.482
+First, memory.
+
+23
+00:01:24.482 --> 00:01:29.652
+A request saves the key, project, with the value, Relay midterm demo.
+
+24
+00:01:29.652 --> 00:01:33.023
+The job finishes, and the outbox confirms it.
+
+25
+00:01:33.023 --> 00:01:38.717
+Then a brand new request recalls project, and Relay returns the saved value.
+
+26
+00:01:38.717 --> 00:01:44.785
+Memory is kept as key value pairs in SQLite, so it survives reloads and restarts.
+
+27
+00:01:46.300 --> 00:01:47.119
+Next, timers.
+
+28
+00:01:47.119 --> 00:01:50.144
+Here, a reminder is scheduled three seconds out.
+
+29
+00:01:50.144 --> 00:01:55.375
+Its status is scheduled, its due time is recorded, and the outbox has no entry yet.
+
+30
+00:01:55.375 --> 00:02:01.300
+A scheduler on the server checks for due work every quarter of a second, with no browser open.
+
+31
+00:02:01.300 --> 00:02:03.001
+The reminder fired on time.
+
+32
+00:02:03.001 --> 00:02:08.547
+The check after it was a read-only request, so it could not have triggered the delivery.
+
+33
+00:02:08.547 --> 00:02:10.816
+One matching entry is in the outbox.
+
+34
+00:02:12.300 --> 00:02:13.360
+Now, permissions.
+
+35
+00:02:13.360 --> 00:02:18.473
+Sending a draft is a gated action, so it waits as pending until the owner decides.
+
+36
+00:02:18.473 --> 00:02:19.596
+Draft A is denied.
+
+37
+00:02:19.596 --> 00:02:23.711
+Its status moves from pending to denied, and nothing is delivered.
+
+38
+00:02:23.711 --> 00:02:34.436
+The second draft is approved, and exactly one delivery appears, even when the approval is retried, because the decision and the delivery commit together in one transaction.
+
+39
+00:02:35.933 --> 00:02:38.445
+The outbox is where every result ends up.
+
+40
+00:02:38.445 --> 00:02:43.225
+Each entry carries the ID of the job that produced it, and a server timestamp.
+
+41
+00:02:43.225 --> 00:02:50.393
+Every change is written atomically, so repeated ticks or repeated clicks still produce just one outbox entry per job.
+
+42
+00:02:51.900 --> 00:02:54.540
+The harness is built around a coding SDK.
+
+43
+00:02:54.540 --> 00:02:57.823
+Relay includes an adapter for the OpenAI Codex SDK.
+
+44
+00:02:57.823 --> 00:03:01.042
+A code review goes through the same approval gate.
+
+45
+00:03:01.042 --> 00:03:09.090
+Once approved, the server runs a fixed review task against a bundled fixture, in a read-only sandbox, with no network access.
+
+46
+00:03:09.090 --> 00:03:11.859
+User text never becomes an SDK instruction.
+
+47
+00:03:11.859 --> 00:03:19.778
+Each run has a ninety second deadline and a lease, so an interrupted job can be picked up again without a duplicate result.
+
+48
+00:03:21.267 --> 00:03:26.732
+In this walkthrough, the review runs in demo mode, which returns a sample result.
+
+49
+00:03:26.732 --> 00:03:30.780
+The fixture expects the average of an empty list to be null.
+
+50
+00:03:30.780 --> 00:03:31.590
+The finding:
+
+51
+00:03:31.590 --> 00:03:35.975
+dividing by zero gives not a number, so add an empty input guard.
+
+52
+00:03:35.975 --> 00:03:41.373
+To call the real SDK, set an OpenAI API key, and start the server in codex mode.
+
+53
+00:03:42.867 --> 00:03:44.539
+So what makes it always on?
+
+54
+00:03:44.539 --> 00:03:47.574
+The standalone server keeps everything in SQLite.
+
+55
+00:03:47.574 --> 00:03:52.653
+In this test, a timer was scheduled, and the server was stopped before it was due.
+
+56
+00:03:52.653 --> 00:03:56.370
+It was restarted after the due time, with the same database.
+
+57
+00:03:56.370 --> 00:04:02.936
+On startup, the scheduler found the overdue timer and fired it once, and the saved memory was still there.
+
+58
+00:04:02.936 --> 00:04:10.121
+An automated test covers the same case, and a Dockerfile lets the server run as a container that restarts by itself.
+
+59
+00:04:11.633 --> 00:04:13.268
+Relay runs in two places.
+
+60
+00:04:13.268 --> 00:04:20.135
+The standalone Node server is the long-running runtime, with timers from one second to twenty four hours.
+
+61
+00:04:20.135 --> 00:04:24.517
+The public classroom website runs on Cloudflare with a D1 database.
+
+62
+00:04:24.517 --> 00:04:29.291
+There, timers still fire after the tab closes, capped at fifteen seconds.
+
+63
+00:04:30.800 --> 00:04:37.096
+To try it yourself, open the public website and submit a sample action in the agent workspace.
+
+64
+00:04:37.096 --> 00:04:41.583
+Or run the standalone server with npm C I, npm test, and npm start.
+
+65
+00:04:41.583 --> 00:04:44.396
+No API key is needed for the default mode.
+
+66
+00:04:45.900 --> 00:04:46.826
+That's Relay.
+
+67
+00:04:46.826 --> 00:04:56.017
+An inbox, timers, memory, permissions, and an outbox, around a coding SDK, running on a server whether or not anyone is watching.
+
+68
+00:04:56.017 --> 00:04:57.656
+Thank you for watching.
