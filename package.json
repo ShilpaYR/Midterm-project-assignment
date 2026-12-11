@@ -1,0 +1,1 @@
+{"name":"relay-agent-harness","version":"1.0.0","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node src/server.mjs","test":"node --test test/*.test.mjs","build:site":"node scripts/build-site.mjs"},"optionalDependencies":{"@openai/codex-sdk":"0.175.0"},"devDependencies":{"esbuild":"^0.28.2"}}
