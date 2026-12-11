@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Exercise a personal agent harness with a durable inbox, timers, memory, approval gates, and an outbox.">
+<title>Relay | Always-on Agent Harness</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap top-inner"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">R</span>Relay</a><nav aria-label="Main navigation"><a href="#workspace">Workspace</a><a href="#walkthrough">Demo</a><a href="#materials">Source</a></nav></div></header>
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div><p class="eyebrow">MIDTERM PROJECT / PERSONAL AGENTS</p><h1>Always-on<br>agent harness<span>.</span></h1><p class="lede">Give an agent an inbox, a clock, memory, and permission to act. Follow each request from arrival to delivery.</p></div>
+      <div class="flow" aria-label="Requests move from inbox through the harness to the outbox">
+        <div><span class="node">01</span><span>Inbox<small>Receive requests</small></span></div>
+        <div><span class="node accent">02</span><span>Harness<small>Timers · memory · permissions</small></span></div>
+        <div><span class="node">03</span><span>Outbox<small>Persist results</small></span></div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap workspace" id="workspace">
+    <div class="section-head"><div><p class="eyebrow">INTERACTIVE DEMO</p><h2>Agent workspace</h2></div><span id="connection" class="status">Connecting…</span></div>
+    <div class="grid">
+      <section class="panel compose" aria-labelledby="compose-heading">
+        <h3 id="compose-heading">Inbox composer</h3>
+        <p class="muted">Use sample text in this demo workspace.</p>
+        <form id="composer">
+          <label for="kind">Action</label>
+          <select id="kind" name="kind"><option value="remember">Save a memory</option><option value="recall">Recall a memory</option><option value="remind">Schedule a reminder</option><option value="publish">Request draft delivery</option><option value="review">Request code review</option></select>
+          <div id="key-row"><label for="key">Memory key</label><input name="key" id="key" maxlength="32" value="project" autocomplete="off"></div>
+          <div id="text-row"><label for="text" id="text-label">Memory value</label><textarea id="text" name="text" rows="3" maxlength="240">Relay midterm demo</textarea></div>
+          <div id="seconds-row" hidden><label for="seconds">Delay in seconds</label><input id="seconds" name="seconds" type="number" min="1" max="15" value="8"></div>
+          <p id="fixture-note" class="muted" hidden>Review the bundled average() function after approval.</p>
+          <button id="send" class="primary" type="submit">Add to inbox</button>
+        </form>
+        <p id="notice" role="status" class="notice"></p>
+      </section>
+      <section class="panel activity" aria-labelledby="activity-heading">
+        <div class="activity-header"><h3 id="activity-heading">Activity</h3><div class="controls"><button id="recover" type="button" class="quiet" hidden>Recover timers</button><button id="refresh" type="button" class="quiet">Refresh</button></div></div>
+        <div class="tabs" role="tablist" aria-label="Workspace views">
+          <button id="tab-outbox" role="tab" aria-controls="records" aria-selected="true" data-view="outbox">Outbox <span></span></button>
+          <button id="tab-inbox" role="tab" aria-controls="records" aria-selected="false" tabindex="-1" data-view="inbox">Inbox <span></span></button>
+          <button id="tab-timers" role="tab" aria-controls="records" aria-selected="false" tabindex="-1" data-view="timers">Timers <span></span></button>
+          <button id="tab-memory" role="tab" aria-controls="records" aria-selected="false" tabindex="-1" data-view="memory">Memory <span></span></button>
+          <button id="tab-approvals" role="tab" aria-controls="records" aria-selected="false" tabindex="-1" data-view="approvals">Approvals <span></span></button>
+        </div>
+        <div id="records" role="tabpanel" aria-labelledby="tab-outbox" tabindex="0"><p class="empty">Connecting to Relay…</p></div>
+      </section>
+    </div>
+    <p class="runtime-note" id="runtime">Checking the server runtime…</p>
+  </section>
+  <section class="walkthrough" id="walkthrough"><div class="wrap">
+    <p class="eyebrow">RECORDED WALKTHROUGH</p><h2>See the harness run</h2>
+    <p class="muted intro">Watch memory survive a restart, a timer fire without a browser, and a draft pass through the approval gate.</p>
+    <video controls playsinline preload="none" src="/demo.mp4"><track kind="captions" src="/captions.vtt" srclang="en" label="English"></video>
+    <p><a href="/demo.mp4" download>Download the walkthrough</a> · <a href="https://youtu.be/ixChn3xskmA">Watch the full YouTube demo</a></p>
+  </div></section>
+  <section class="wrap materials" id="materials"><p class="eyebrow">SUBMISSION MATERIALS</p><h2>Reproduce the project</h2>
+    <div class="materials-grid"><article><h3>Source and tests</h3><p>Node server, SQLite migration, Worker deployment source, Codex SDK adapter, and integration tests.</p><a href="/source.zip" download>Download source ZIP</a></article><article><h3>Architecture and evidence</h3><p>Event flow, persistence model, permission checks, timer recovery, and runtime limits.</p><a href="/architecture">Read the architecture notes</a></article></div>
+  </section>
+</main>
+<footer><div class="wrap">Relay <span>·</span> Shilpa Yelkur Ramakrishnaiah <span>·</span> Midterm project</div></footer>
+</body></html>
