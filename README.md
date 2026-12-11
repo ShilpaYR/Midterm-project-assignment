@@ -23,11 +23,11 @@ npm start
 
 Open http://127.0.0.1:3000. The default mode requires no API key. Stop and restart the process with the same database file to test recovery. The dashboard uses the browser’s local storage for the workspace credential. Job records live in SQLite.
 
-The video is delivered separately on the project website. The source ZIP omits generated assets, deployment identity, and credentials. To build the Worker bundle on your own deployment, supply the source archive as `relay-source.zip`, the MP4 as `demo/demo.mp4`, and the WebVTT file as `demo/captions.vtt`, then run `npm run build:site`. Bind a D1 database as `DB` and apply `drizzle/0000_relay.sql`.
+The repository includes the application source, walkthrough, and captions. Run `npm run build:site` to bundle the Worker. Bind a D1 database as `DB` and apply `drizzle/0000_relay.sql`.
 
 ## Turn on the coding SDK
 
-With an OpenAI API key already exported to the server environment, run:
+With an authenticated Codex CLI session or an OpenAI API key exported as `OPENAI_API_KEY`, run:
 
 ```bash
 RELAY_REVIEW_MODE=codex npm start
@@ -48,6 +48,8 @@ docker run -d --name relay --restart unless-stopped -p 127.0.0.1:3000:3000 \
 For a remote standalone deployment, use a trusted TLS reverse proxy. Keep the SDK key in the hosting service’s secret configuration. The public classroom demo uses only synthetic data.
 
 ## Reproduce the demo
+
+For a repeatable terminal demo, start the server, then run `node demo/run.mjs` in a second terminal. It creates a fresh workspace, checks memory recall, denies one draft, approves another, and waits without polling for a reminder. In Codex mode it also submits a review and requires an actual SDK result. Pass the published website URL as an argument to exercise the hosted classroom demo.
 
 1. Save `project = Relay midterm demo`, reload, and recall `project`.
 2. Schedule an eight-second reminder. Close the tab, wait, and reopen the same URL in the same browser profile. Compare the due and fired timestamps in Timers and verify the result in Outbox.
