@@ -1,0 +1,188 @@
+WEBVTT
+
+00:00:00.280 --> 00:00:03.121
+Relay is an always-on personal agent
+harness.
+
+00:00:03.201 --> 00:00:07.168
+Think of the harness as the server that
+takes care of everything around the agent.
+
+00:00:07.248 --> 00:00:11.935
+It accepts inbox requests, remembers
+facts, schedules work, pauses for
+
+00:00:11.935 --> 00:00:15.216
+approval, and stores results in the
+outbox.
+
+00:00:15.296 --> 00:00:19.554
+This walkthrough uses real responses from
+the standalone Relay server.
+
+00:00:20.364 --> 00:00:24.761
+I send a remember request with the key
+project and the value Relay midterm demo.
+
+00:00:24.841 --> 00:00:29.863
+The server validates the key, saves the
+value in SQLite, and writes a confirmation
+
+00:00:29.863 --> 00:00:30.940
+to the outbox.
+
+00:00:31.020 --> 00:00:34.178
+Every inbox request has a status and a
+timestamp.
+
+00:00:34.948 --> 00:00:38.471
+A separate recall request uses the same
+workspace credential.
+
+00:00:38.551 --> 00:00:41.957
+The server reads the persisted memory and
+delivers the value.
+
+00:00:42.037 --> 00:00:45.597
+A fresh request can recover the fact
+without chat history.
+
+00:00:45.677 --> 00:00:50.176
+Later in the walkthrough, we will verify
+that the same memory also survives a
+
+00:00:50.176 --> 00:00:50.819
+server restart.
+
+00:00:51.615 --> 00:00:53.856
+I schedule a three second reminder.
+
+00:00:53.936 --> 00:00:58.602
+Immediately after the request, the timer
+is scheduled and the outbox contains zero
+
+00:00:58.602 --> 00:01:00.037
+entries for that job.
+
+00:01:00.118 --> 00:01:02.437
+The HTTP client disconnects.
+
+00:01:02.517 --> 00:01:07.454
+During the wait there is no browser open,
+no polling, and no follow-up request to
+
+00:01:07.454 --> 00:01:08.442
+trigger the scheduler.
+
+00:01:09.199 --> 00:01:10.932
+Now I read server state.
+
+00:01:11.012 --> 00:01:15.334
+The fired timestamp is earlier than this
+read, showing that the background
+
+00:01:15.334 --> 00:01:17.495
+scheduler completed the reminder by
+itself.
+
+00:01:17.575 --> 00:01:21.123
+The timer status and the outbox entry were
+committed together.
+
+00:01:21.203 --> 00:01:23.557
+There is exactly one matching result.
+
+00:01:24.366 --> 00:01:26.378
+Draft delivery is a gated action.
+
+00:01:26.458 --> 00:01:29.792
+The job moves to pending approval and no
+draft is delivered.
+
+00:01:29.872 --> 00:01:31.602
+I deny the first request.
+
+00:01:31.682 --> 00:01:36.180
+The inbox now records the denial and the
+outbox remains empty for that job.
+
+00:01:36.950 --> 00:01:39.153
+I submit a second draft and approve it.
+
+00:01:39.233 --> 00:01:41.681
+It appears in the app’s demo delivery
+channel.
+
+00:01:41.762 --> 00:01:45.177
+Replaying the approval still leaves
+exactly one matching result.
+
+00:01:45.257 --> 00:01:47.464
+This route records an internal delivery.
+
+00:01:47.544 --> 00:01:50.195
+The project does not connect a messaging
+account.
+
+00:01:50.950 --> 00:01:53.290
+The code review uses the same approval
+gate.
+
+00:01:53.370 --> 00:01:57.373
+This run uses sample mode, which reports
+the fixture bug without a key.
+
+00:01:57.453 --> 00:02:02.014
+In Codex mode, the standalone worker
+invokes the Open AI Codex software
+
+00:02:02.014 --> 00:02:03.534
+development kit after approval.
+
+00:02:03.614 --> 00:02:07.634
+It uses a fixed prompt, a read-only
+sandbox, and a time limit.
+
+00:02:07.714 --> 00:02:10.040
+The returned review goes to the same
+outbox.
+
+00:02:10.784 --> 00:02:15.471
+Finally, I schedule another timer, stop
+the server before it is due, wait, and
+
+00:02:15.471 --> 00:02:17.146
+restart with the same database.
+
+00:02:17.226 --> 00:02:19.798
+The worker picks up the overdue job on
+startup.
+
+00:02:19.878 --> 00:02:23.959
+The memory is still present and the
+recovered reminder appears once in the
+
+00:02:23.959 --> 00:02:24.273
+outbox.
+
+00:02:25.034 --> 00:02:29.200
+The submission website includes the
+interactive workspace, source code,
+
+00:02:29.200 --> 00:02:31.515
+architecture notes, and this video.
+
+00:02:31.595 --> 00:02:36.328
+Its short background demo timers use
+Cloudflare Workers and persistent D one
+
+00:02:36.328 --> 00:02:36.722
+storage.
+
+00:02:36.802 --> 00:02:41.114
+The standalone Node server handles longer
+schedules and restart recovery.
+
+00:02:41.194 --> 00:02:44.760
+Start by saving a memory or scheduling a
+reminder in the dashboard.
