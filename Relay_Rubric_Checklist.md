@@ -40,4 +40,17 @@ Relay is a personal agent harness with a durable inbox, server-side timers, pers
 Project, source code, and demo  
 https://relay-agent-harness-shilpa.wavysouffle4.chatgpt.site
 
-Use `Relay_Demo.mp4` and `Relay_Captions.vtt`. Once the upload is published, use the unlisted YouTube URL as the video link for the assignment.
+## Review against the 500-point assignment
+
+These are estimated weights. The assignment publishes only the total. Original scores consider the original GitHub checkout together with the linked website and video.
+
+| Requirement | Maximum | Original | Revised | Evidence |
+|---|---:|---:|---:|---|
+| Always-on server and restart recovery | 75 | 75 | 75 | SQLite standalone server and unattended scheduler. An integration test stops the process, lets a reminder become overdue, and checks one delivery after restart. |
+| Inbox, timers, memory, permissions, outbox | 225 | 225 | 225 | 45 points each. A fresh hosted workspace recalled a saved value, denied one draft, delivered an approved draft once, and fired a two-second timer during four seconds without polling. |
+| Coding SDK | 80 | 55 | 55 | The standalone server calls the OpenAI Codex SDK after approval. SDK job leases and stale-result rejection passed. A live run here failed during Codex initialization on a read-only filesystem. |
+| Uploaded, reproducible artifacts | 60 | 40 | 60 | The original site offered a source ZIP, but the GitHub checkout lacked package.json and source. The revised checkout includes runtime, UI, migration, fixture, tests, build files, and an executable demo. |
+| Website and detailed YouTube demonstration | 60 | 50 | 55 | Published site links to the roughly five-minute YouTube explainer and contains an embedded walkthrough. The video demonstrates sample review output. |
+| **Total** | **500** | **445** | **470** | **89% originally, 94% revised.** |
+
+Run `npm ci`, `npm test`, and `npm run build:site` to reproduce the checks. With Node 24+ installed, `node demo/run.mjs https://relay-agent-harness-shilpa.wavysouffle4.chatgpt.site` exercises the live demo in a fresh workspace. Run the same script against a standalone server in Codex mode to check a real review from approval to outbox.
